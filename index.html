@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#191f19">
+<title>Contract Office | Overwatch match tracker</title>
+<meta name="description" content="Choose Overwatch match contracts, record results and track a career across runs.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
+<div class="shell">
+<header class="masthead">
+    <div class="brand"><div class="brand-mark" id="brandMark" aria-hidden="true">OW</div><div><div class="kicker"><span id="callSign">Rookie</span></div><h1>Contract Office</h1></div></div>
+    <div class="mast-actions"><span class="save-state" id="saveState" role="status" aria-live="polite" title="Career progress is saved in this browser only.">Saved on this device</span><button class="btn btn-small" id="soundBtn" type="button" aria-pressed="true">Sound: on</button><button class="btn btn-small" id="helpBtn" type="button">How to play</button><button class="btn btn-small btn-primary" id="newRunBtn" type="button">New run</button></div>
+</header>
+<nav class="nav" aria-label="Main navigation">
+    <button type="button" class="active" data-tab="overview" aria-current="page">Overview</button>
+    <button type="button" data-tab="dispatch">Contracts</button>
+    <button type="button" data-tab="operations">Operations <span class="nav-count" id="opsCount">0</span></button>
+    <button type="button" data-tab="challenges">Challenges</button>
+    <button type="button" data-tab="mastery">Hero mastery</button>
+    <button type="button" data-tab="achievements">Achievements</button>
+    <button type="button" data-tab="profile">Profile</button>
+    <button type="button" data-tab="collection">Collection <span class="nav-count" id="collectionNavNew" hidden>0</span></button>
+    <button type="button" data-tab="shop">Shop</button>
+    <button type="button" data-tab="career">Career</button>
+</nav>
+
+<main id="mainContent" tabindex="-1">
+<section class="view active" id="dashboardView">
+    <div class="page-head"><div><h2>Overview</h2><p>Rank, credits and recent match results.</p></div></div>
+    <section class="overview" aria-label="Career summary">
+        <div class="metric"><div class="metric-label">Current rank</div><div class="metric-value" id="rankStat">Recruit</div></div>
+        <div class="metric"><div class="metric-label">Career XP</div><div class="metric-value" id="xpStat">0</div></div>
+        <div class="metric"><div class="metric-label">Credits</div><div class="metric-value" id="creditsStat">12</div></div>
+        <div class="metric"><div class="metric-label">Run matches</div><div class="metric-value" id="runMatchesStat">0</div></div>
+        <div class="metric"><div class="metric-label">Run XP earned</div><div class="metric-value" id="runXpStat">0</div></div>
+    </section>
+    <div class="rankline"><span class="rank-name" id="rankLabel">Recruit</span><div class="rank-track"><div class="rank-fill" id="rankFill"></div></div><span class="rank-next" id="rankNext">15 XP to Agent</span></div>
+    <div class="dashboard-grid">
+        <div class="dashboard-column">
+            <section class="panel dashboard-feature">
+                <div class="dashboard-greeting" id="dashboardGreeting">Rookie</div>
+                <h2 id="dashboardHeadline">Choose a contract.</h2>
+                <p id="dashboardSubhead">Pick an objective, play the Overwatch match, then record the result here. Match data is entered manually.</p>
+                <div class="dashboard-actions"><button class="btn btn-primary" type="button" id="dashboardDispatchBtn">Open contracts</button><button class="btn" type="button" id="dashboardOperationsBtn">View operations</button></div>
+            </section>
+            <section class="dashboard-save-note" aria-label="Save and backup information"><div><b>Progress is saved in this browser</b><span>There is no account or cloud sync. Export a backup from here before changing browsers or clearing site data.</span></div><button class="btn btn-small" id="dashboardExportBtn" type="button">Export backup</button></section>
+            <section class="dashboard-stats">
+                <div class="dashboard-stat"><strong id="dashboardCareerMatches">0</strong><span>Career matches</span></div>
+                <div class="dashboard-stat"><strong id="dashboardWinRate">—</strong><span>Win rate</span></div>
+                <div class="dashboard-stat"><strong id="dashboardRunMatches">0</strong><span>Current run</span></div>
+                <div class="dashboard-stat"><strong id="dashboardRunXp">0</strong><span>Run XP</span></div>
+            </section>
+            <section class="panel dashboard-panel">
+                <h3>Contracts on the board</h3>
+                <div id="dashboardContracts"></div>
+            </section>
+        </div>
+        <div class="dashboard-column">
+            <section class="panel dashboard-panel">
+                <h3>Current assignment</h3>
+                <div id="dashboardAssignment"></div>
+            </section>
+            <section class="panel dashboard-panel">
+                <h3>Run directive</h3><div id="dashboardDirective"></div>
+            </section>
+            <section class="panel dashboard-panel">
+                <h3>Next career reward</h3>
+                <div id="dashboardMilestone"></div>
+            </section>
+            <section class="panel dashboard-panel">
+                <h3>Recent matches</h3>
+                <div class="history-list" id="dashboardRecent"></div>
+            </section>
+            <section class="panel dashboard-panel">
+                <h3>Available supplies</h3>
+                <div id="dashboardSupplies"></div>
+                <div class="dashboard-actions"><button class="btn btn-small" type="button" id="dashboardShopBtn">Open shop</button></div>
+            </section>
+        </div>
+    </div>
+</section>
+
+<section class="view" id="dispatchView">
+    <div class="page-head"><div><h2>Available contracts</h2><p>Take a single-match contract, chase a multi-match chain, or wait for a rare boss contract.</p></div><div class="tools"><button class="btn btn-small" id="tokenRefreshBtn" type="button">Refresh with token <span id="tokenCount">1</span></button><button class="btn btn-small" id="creditRefreshBtn" type="button">Refresh for 7 cr</button></div></div>
+    <div class="layout">
+        <section class="panel">
+            <div class="panel-head"><div><h3>Current board</h3><p>Offers change after a completed match or a refresh.</p></div><span class="kicker" id="boardNumber">Board 1</span></div>
+            <div class="contract-filter-tools"><input class="search" id="contractSearch" type="search" placeholder="Search contracts" aria-label="Search contracts"><select class="select" id="contractFamilyFilter" aria-label="Filter contract type"><option value="all">All contract types</option><option value="assignment">Role & hero assignments</option><option value="performance">Performance</option><option value="accolade">Accolades</option><option value="survival">Survival</option><option value="other">Other objectives</option></select></div>
+            <div class="contract-list" id="contractList"></div>
+            <div id="contractOfficeExtras" class="contract-office-extras"></div>
+            <div class="notice hide" id="dispatchNotice" role="status" aria-live="polite"></div>
+        </section>
+        <aside class="side">
+            <section class="side-block"><div class="side-title"><h3>Current operation</h3><span id="operationMiniStatus">In progress</span></div><div class="side-inner" id="miniOperation"></div></section>
+            <section class="side-block"><div class="side-title"><h3>Active bounties</h3><span>This run</span></div><div class="side-inner"><div class="bounty-list" id="bountyList"></div></div></section>
+            <section class="side-block"><div class="side-title"><h3>Recent activity</h3><span>Last 5</span></div><div class="side-inner"><div class="history-list" id="recentList"></div></div></section>
+        </aside>
+    </div>
+</section>
+
+<section class="view" id="heroView">
+    <div class="page-head"><div><h2>Choose your hero</h2><p>Only heroes eligible for this contract are shown.</p></div><button class="btn btn-small" id="backToBoardBtn" type="button">Back to contracts</button></div>
+    <section class="panel hero-panel">
+        <div class="accepted-job" id="acceptedJob"></div>
+        <div class="tools hero-filter-tools"><input class="search" id="heroSearch" type="search" placeholder="Search heroes" autocomplete="off" aria-label="Search heroes"><button class="filter active" data-role="All" type="button">All</button><button class="filter" data-role="Tank" type="button">Tank</button><button class="filter" data-role="Damage" type="button">Damage</button><button class="filter" data-role="Support" type="button">Support</button></div>
+        <div class="hero-grid" id="heroGrid"></div>
+    </section>
+</section>
+
+<section class="view" id="matchView">
+    <div class="page-head"><div><h2>Match in progress</h2><p>Play in Overwatch, then record the result here.</p></div><button class="btn btn-small" id="changeHeroBtn" type="button">Change hero</button></div>
+    <section class="panel match-sheet">
+        <div class="accepted-job" id="matchJob"></div>
+        <div class="kicker">Selected hero</div><div class="match-hero" id="matchHeroName"></div><div class="pills" id="matchHeroMeta"></div>
+        <details class="performance-report" id="performanceReport">
+            <summary>Match stats and accolades (optional)</summary>
+            <p>Fill these in from your scoreboard or end-of-match screen. Most fields support contracts and career records. Assists are the specific utility-assist statistic, not ordinary damage participation, so they're recorded for career stats only.</p>
+            <div class="performance-fields">
+                <div class="performance-subhead">Accolades</div>
+                <label class="check-row"><input type="checkbox" id="perfPotg"> Play of the Game</label>
+                <label class="check-row"><input type="checkbox" id="perfMvp"> MVP</label>
+                <label class="check-row"><input type="checkbox" id="perfTeamKill"> Team kill</label>
+                <div class="performance-subhead">Scoreboard stats</div>
+                <label>Eliminations <input type="number" id="perfEliminations" min="0" max="999" step="1" inputmode="numeric" placeholder="0"></label>
+                <label>Final blows <input type="number" id="perfFinalBlows" min="0" max="999" step="1" inputmode="numeric" placeholder="0"></label>
+                <label title="Overwatch utility assists, such as revealing an enemy your teammate then eliminates. Ordinary damage participation is counted as an elimination instead.">Assists <input type="number" id="perfAssists" min="0" max="999" step="1" inputmode="numeric" placeholder="0"><small class="muted">Utility assists only, career record</small></label>
+                <label>Damage <input type="number" id="perfDamage" min="0" max="99999" step="100" inputmode="numeric" placeholder="0"></label>
+                <label>Healing <input type="number" id="perfHealing" min="0" max="99999" step="100" inputmode="numeric" placeholder="0"></label>
+                <label>Mitigation <input type="number" id="perfMitigation" min="0" max="99999" step="100" inputmode="numeric" placeholder="0"></label>
+                <label>Environmental kills <input type="number" id="perfEnvironmental" min="0" max="999" step="1" inputmode="numeric" placeholder="0"></label>
+                <label>3+ player multikills <input type="number" id="perfMultikills" min="0" max="999" step="1" inputmode="numeric" placeholder="0"></label>
+                <label>Deaths <input type="number" id="perfDeaths" min="0" max="999" step="1" inputmode="numeric" placeholder="0"></label>
+            </div>
+            <div class="performance-status hide" id="performanceStatus" aria-live="polite"></div>
+        </details>
+        <div class="match-actions"><button class="btn btn-primary" id="winBtn" type="button">Record win</button><button class="btn btn-danger" id="lossBtn" type="button">Record loss</button></div>
+    </section>
+</section>
+
+<section class="view" id="operationsView">
+    <div class="page-head"><div><h2>Operations</h2><p>Work through a sequence of assignments. Clear all eight to finish the run campaign.</p></div></div>
+    <section class="panel campaign-map-panel" aria-labelledby="campaignMapHeading">
+        <div class="panel-head"><div><h3 id="campaignMapHeading">Campaign route</h3><p>Choose how to approach the next assignment. Some routes carry optional risks or rewards.</p></div><span class="kicker" id="campaignMapProgress">Stage 1</span></div>
+        <div id="campaignMap" class="campaign-map-content"></div>
+    </section>
+    <section class="panel finale-panel hide" id="finalePanel" aria-labelledby="finaleHeading"><div class="panel-head"><div><h3 id="finaleHeading">Finale encounter</h3><p>The last test of this run.</p></div></div><div id="finaleContent" class="finale-content"></div></section>
+    <div class="ops-grid">
+        <section class="panel op-panel">
+            <div class="campaign-progress"><div class="campaign-progress-head"><span id="operationCampaignLabel">Operation 1 of 8</span><strong id="operationCampaignCount">0 / 8 cleared</strong></div><div class="campaign-track"><i id="operationCampaignFill"></i></div></div>
+            <div class="op-intro"><div class="overline" id="operationCategory">Current assignment</div><h3 id="operationTitle">The Full Rotation</h3><p id="operationDescription"></p></div>
+            <div class="step-list" id="operationSteps"></div>
+            <div class="reward-line"><span>Completion reward</span><strong id="operationReward">+25 XP / +25 cr</strong></div>
+            <div class="notice hide" id="operationNotice"></div>
+        </section>
+        <section class="panel op-panel">
+            <div class="challenge-group"><h4>Current run</h4><div class="record-grid" id="runRecordGrid"></div></div>
+            <div class="challenge-group"><h4>Run directive</h4><div id="runDirective"></div></div>
+            <div class="challenge-group"><h4>Run milestones</h4><div id="runMilestones"></div></div>
+            <div class="challenge-group"><h4>Active bounties</h4><div class="bounty-list" id="operationsBounties"></div></div>
+            <div class="challenge-group"><h4>Upcoming operations</h4><div class="operation-queue" id="operationQueue"></div></div>
+            <div class="challenge-group"><h4>Cleared operations</h4><div class="operation-history" id="operationHistory"></div></div>
+            <div class="tools operations-run-tools"><button class="btn btn-small btn-primary" id="operationsNewRunBtn" type="button">Start a new run</button></div>
+        </section>
+    </div>
+</section>
+
+<section class="view" id="challengesView">
+    <div class="page-head"><div><h2>Challenges</h2><p>Optional side jobs that stay active until you finish or replace them. No deadlines.</p></div><span class="kicker" id="questCompletionCount">0 completed</span></div>
+    <div class="challenge-page-layout">
+        <section class="panel">
+            <div class="panel-head"><div><h3>Field challenges</h3><p>Three ongoing objectives. Progress carries across runs.</p></div></div>
+            <div class="field-quest-list" id="fieldQuestList"></div>
+        </section>
+        <aside class="panel quest-side">
+            <div class="panel-head"><div><h3>Recent completions</h3><p>Your latest completed side jobs.</p></div></div>
+            <div class="quest-history" id="fieldQuestHistory"></div>
+            <div class="quest-note"><b>How this works</b><p>Challenges track your career, not just the current run. Complete one and a new assignment takes its place. You can also replace a challenge for 5 credits.</p></div>
+        </aside>
+    </div>
+    <section class="panel questline-panel">
+        <div class="panel-head"><div><h3>Questlines</h3><p>Longer career stories with staged rewards. Some later objectives stay hidden until unlocked.</p></div></div>
+        <div class="questline-list" id="questlineList"></div>
+    </section>
+    <section class="panel challenge-pack-panel">
+        <div class="panel-head"><div><h3>Challenge packs</h3><p>Curated sets of related challenges. Complete all stages to earn a permanent collectible.</p></div></div>
+        <div id="challengePackGrid" class="challenge-pack-grid"></div>
+    </section>
+</section>
+
+<section class="view" id="masteryView">
+    <div class="page-head"><div><h2>Hero mastery</h2><p>Every match contributes to a hero's independent career record.</p></div><span class="kicker" id="masteryHeroCount">0 of 54 played</span></div>
+    <div class="mastery-summary" id="masterySummary"></div>
+    <section class="panel hero-trials-panel"><div class="panel-head"><div><h3>Hero mastery trials</h3><p>Three-stage personal trials for each hero. Rewards are cosmetic, not XP.</p></div></div><div id="heroTrialGrid" class="hero-trial-grid"></div></section>
+    <section class="panel mastery-filter-panel">
+        <div class="tools mastery-filter-tools"><input class="search" id="masterySearch" type="search" placeholder="Find a hero" aria-label="Search hero mastery"><button class="filter active" data-mastery-role="All" type="button">All</button><button class="filter" data-mastery-role="Tank" type="button">Tank</button><button class="filter" data-mastery-role="Damage" type="button">Damage</button><button class="filter" data-mastery-role="Support" type="button">Support</button><select class="select" id="masterySort"><option value="level">Highest mastery</option><option value="matches">Most played</option><option value="name">Name</option><option value="recent">Recently played</option></select></div>
+        <div class="mastery-grid" id="heroMasteryGrid"></div>
+    </section>
+</section>
+
+<section class="view" id="profileView">
+    <div class="page-head"><div><h2>Profile</h2><p>Set up how your profile looks. Everything is saved in this browser.</p></div></div>
+    <div class="profile-sheet" id="profileSheet">
+        <section class="profile-card" id="profileCard">
+            <div class="profile-banner" id="profileBanner"></div>
+            <div class="profile-avatar" id="profileAvatar">OW</div>
+            <h2 class="profile-name" id="profileDisplayName">Operator</h2>
+            <div class="profile-callsign" id="profileCallsign">ROOKIE</div>
+            <p class="profile-motto" id="profileMottoText">Ready when called</p>
+            <p class="profile-bio" id="profileBio">A record of contracts, operations and matches played.</p>
+            <div class="profile-badge-row" id="profileBadges"></div>
+        </section>
+        <section class="profile-showcase">
+            <h3>Career at a glance</h3>
+            <div class="profile-showcase-grid" id="profileShowcaseStats"></div>
+            <div class="profile-section"><div class="profile-subhead"><span>Choose showcase statistics</span><span>Up to 4</span></div><div class="profile-pick-grid" id="profileStatPicker"></div></div>
+            <div class="profile-section"><div class="profile-subhead"><span>Favourite heroes</span><span>Up to 3</span></div><div class="profile-favourites" id="profileFavouriteDisplay"></div></div>
+            <div class="profile-section"><div class="profile-subhead"><span>Featured achievements</span><span>Up to 3</span></div><div class="profile-favourites" id="profileAchievementDisplay"></div></div>
+            <div class="profile-section"><div class="profile-subhead"><span>Personal records</span></div><div class="profile-showcase-grid" id="profileRecordDisplay"></div></div>
+        </section>
+    </div>
+    <div class="profile-customizer">
+        <div class="page-head"><div><h2>Appearance</h2><p>Pick from the cosmetics you own.</p></div><button type="button" class="btn btn-small" id="profileResetBtn">Reset appearance</button></div>
+        <div class="profile-custom-grid">
+            <label>Display name<input class="search" id="profileDisplayInput" type="text" maxlength="24" placeholder="Operator"></label>
+            <label>Callsign<select class="select" id="profileTitleInput"></select></label>
+            <label>Insignia<select class="select" id="profileInsigniaInput"></select></label>
+            <label>Portrait finish<select class="select" id="profileAvatarStyleInput"></select></label>
+            <label>Accent colour<select class="select" id="profileAccentInput"></select></label>
+            <label>Profile frame<select class="select" id="profileFrameInput"></select></label>
+            <label>Background<select class="select" id="profileBackdropInput"></select></label>
+            <label>Banner style<select class="select" id="profileBannerInput"></select></label>
+            <label>Typography<select class="select" id="profileTypographyInput"></select></label>
+            <label>Profile layout<select class="select" id="profileLayoutInput"></select></label>
+            <label>Full website theme<select class="select" id="profileSiteThemeInput"></select></label>
+            <label>Profile aura<select class="select" id="profileAuraInput"></select></label>
+            <label>Cosmetic set effect<select class="select" id="profileSetEffect"><option value="">None</option><option value="nightwatch-set">Nightwatch</option><option value="afterburn-set">Afterburn</option><option value="signal-set">Signal Array</option></select></label>
+            <label>Portrait hero<select class="select" id="profileHeroInput"></select></label>
+            <label class="profile-motto-field">Motto<input class="search profile-motto-input" id="profileMottoInput" type="text" maxlength="56" placeholder="A short line for your dossier"></label>
+        </div>
+        <div class="profile-tools-row">
+            <label class="profile-upload">Upload portrait (square image)<input type="file" id="profileAvatarUpload" accept="image/png,image/jpeg,image/webp"></label>
+            <label class="profile-upload">Upload banner (wide image)<input type="file" id="profileBannerUpload" accept="image/png,image/jpeg,image/webp"></label>
+            <button type="button" class="btn btn-small" id="clearAvatarUpload">Remove portrait</button>
+            <button type="button" class="btn btn-small" id="clearBannerUpload">Remove banner</button>
+        </div>
+        <div class="profile-section">
+            <div class="profile-subhead"><span>Choose favourite heroes</span><span id="favouriteHeroCount">0 / 3</span></div>
+            <input class="search" id="favouriteHeroSearch" type="search" placeholder="Search heroes" aria-label="Search favourite heroes">
+            <div class="profile-pick-grid profile-favourite-picker" id="favouriteHeroPicker"></div>
+        </div>
+        <div class="profile-section">
+            <div class="profile-subhead"><span>Feature achievements</span><span id="featuredAchievementCount">0 / 3</span></div>
+            <div class="profile-pick-grid" id="featuredAchievementPicker"></div>
+        </div>
+        <div class="profile-footer-actions"><button class="btn btn-small" type="button" id="profileExportBtn">Export career backup</button><button class="btn btn-small" type="button" id="profileImportBtn">Import career backup</button><span class="small-muted">Appearance and showcase settings are stored in this browser.</span></div>
+    </div>
+</section>
+
+<section class="view" id="collectionView">
+    <div class="page-head collection-page-head"><div><h2>Collection</h2><p>Cosmetics, insignia and profile options earned through your career.</p></div><div class="collection-head-actions"><button type="button" class="btn btn-small" id="collectionMarkViewed" hidden>Mark all viewed</button><span class="kicker" id="collectionCount">0 items</span></div></div>
+    <section class="panel cosmetic-sets-panel"><div class="panel-head"><div><h3>Cosmetic sets</h3><p>Collect matching pieces to unlock a profile display effect.</p></div></div><div id="cosmeticSets" class="cosmetic-set-grid"></div></section>
+    <div class="collection-filters" id="collectionFilters"><button type="button" class="filter active" data-collection-filter="All">All</button><button type="button" class="filter" id="collectionNewFilter" data-collection-filter="New">New</button><button type="button" class="filter" data-collection-filter="Insignia">Insignia</button><button type="button" class="filter" data-collection-filter="Frame">Frames</button><button type="button" class="filter" data-collection-filter="Background">Backgrounds</button><button type="button" class="filter" data-collection-filter="Banner">Banners</button><button type="button" class="filter" data-collection-filter="Accent">Colours</button><button type="button" class="filter" data-collection-filter="Typography">Typography</button><button type="button" class="filter" data-collection-filter="Layout">Layouts</button><button type="button" class="filter" data-collection-filter="Aura">Auras</button><button type="button" class="filter" data-collection-filter="Theme">Website themes</button><button type="button" class="filter" data-collection-filter="Portrait">Portraits</button><button type="button" class="filter" data-collection-filter="Callsign">Callsigns</button><button type="button" class="filter" data-collection-filter="Special">Special rewards</button><button type="button" class="filter" data-collection-filter="Achievement">Achievements</button></div>
+    <section class="collection-grid" id="collectionGrid"></section>
+</section>
+
+<section class="view" id="achievementsView">
+    <div class="page-head"><div><h2>Achievements</h2><p>Permanent milestones earned across your career.</p></div><span class="kicker" id="achievementCount">0 of 0 earned</span></div>
+    <div class="achievement-summary" id="achievementSummary"></div>
+    <section class="panel achievement-page-panel">
+        <div class="achievement-tools">
+            <select class="select" id="achievementFilter" aria-label="Filter achievements"><option value="all">All achievements</option><option value="unlocked">Earned</option><option value="locked">Locked</option></select>
+            <select class="select" id="achievementCategory" aria-label="Filter by category"><option value="all">All categories</option><option value="Contracts">Contracts</option><option value="Matches">Matches</option><option value="Roster">Roster</option><option value="Performance">Performance</option><option value="Operations">Operations</option><option value="Career">Career</option></select>
+            <input class="search" id="achievementSearch" type="search" placeholder="Search achievements" aria-label="Search achievements">
+        </div>
+        <div class="achievement-grid" id="achievementList"></div>
+    </section>
+</section>
+
+<section class="view" id="shopView">
+    <div class="page-head"><div><h2>Shop</h2><p>Spend credits on supplies and profile cosmetics.</p></div><span class="kicker">Balance: <span id="shopBalance">12</span> cr</span></div>
+    <section class="shop-section">
+        <div class="shop-section-head"><div><h3>Supplies</h3><p>One-use support and contract tools.</p></div></div>
+        <div class="shop-grid" id="shopGrid"></div>
+    </section>
+    <section class="shop-section cosmetic-shop-section">
+        <div class="shop-section-head"><div><h3>Cosmetic collection</h3><p>Permanent profile pieces, signature auras and full-page interface themes. Preview every item before buying, then equip it in the Profile studio.</p></div><span class="kicker" id="shopCosmeticCount">0 of 0 owned</span></div>
+        <div class="cosmetic-shop-tools"><input class="search" id="shopCosmeticSearch" type="search" placeholder="Find a cosmetic" aria-label="Search profile cosmetics"><select class="select" id="shopCosmeticFilter" aria-label="Filter profile cosmetics"><option value="all">All cosmetics</option><option value="Insignia">Insignia</option><option value="Frame">Frames</option><option value="Background">Backgrounds</option><option value="Banner">Banners</option><option value="Accent">Accent colours</option><option value="Portrait">Portrait finishes</option><option value="Typography">Typography</option><option value="Layout">Layouts</option><option value="Aura">Profile auras</option><option value="Theme">Website themes</option></select></div>
+        <div class="cosmetic-shop-grid" id="shopCosmeticGrid"></div>
+    </section>
+    <p class="shop-note">Credits come from matches, contracts, bounties, operations and career rewards. Cosmetics are permanent purchases. Signature pieces and full-page themes are long-term credit goals.</p>
+</section>
+
+<section class="view" id="careerView">
+    <div class="page-head"><div><h2>Career record</h2><p>Long-term progress, saved data and career management.</p></div><button class="btn btn-small btn-danger" id="resetCareerBtn" type="button">Reset all progress</button></div>
+    <div class="career-grid">
+        <section class="panel career-panel profile-panel">
+            <div class="profile-header"><div class="profile-emblem" id="profilePreview">OW</div><div><h3>Profile</h3><p id="profileMottoPreview">Ready when called</p></div></div>
+            <div class="profile-controls">
+                <label for="titleSelect">Callsign<select class="select" id="titleSelect"></select></label>
+                <label for="profileBadge">Insignia<select class="select" id="profileBadge"><option value="OW">OW</option><option value="//">//</option><option value="01">01</option><option value="A7">A7</option><option value="∆">∆</option><option value="V">V</option><option value="IX">IX</option><option value="★">★</option><option value="⌖">⌖</option><option value="▰">▰</option></select></label>
+                <label for="profileAccent">Accent colour<select class="select" id="profileAccent"><option value="amber">Field amber</option><option value="teal">Signal teal</option><option value="rust">Burnt rust</option><option value="gold">Old gold</option><option value="olive">Service olive</option><option value="steel">Cold steel</option><option value="ivory">Warm ivory</option></select></label>
+                <label for="profileFrame">Profile frame<select class="select" id="profileFrame"><option value="field">Field issue</option><option value="plain">Standard</option><option value="brass">Brass trim</option><option value="veteran">Veteran</option><option value="command">Command</option></select></label>
+                <label for="profileBackdrop">Profile background<select class="select" id="profileBackdrop"><option value="grid">Grid</option><option value="topo">Topographic</option><option value="stripes">Diagonal lines</option><option value="plain">Plain</option></select></label>
+                <label for="profileMotto">Profile motto<input class="search" id="profileMotto" type="text" maxlength="56" placeholder="Ready when called"></label>
+                <label class="profile-sound"><input type="checkbox" id="soundToggle"> Sound effects</label>
+            </div>
+            <div class="profile-tools"><button class="btn btn-small" type="button" id="exportSaveBtn">Export career backup</button><button class="btn btn-small" type="button" id="importSaveBtn">Import career backup</button><input id="importSaveFile" type="file" accept="application/json,.json" hidden></div>
+            <details class="rank-commendations"><summary id="rankCommendationSummary">Rank commendations</summary><div class="rank-reward-list" id="rankRewardList"></div></details>
+        </section>
+        <section class="panel career-panel career-record-panel">
+            <div class="career-record-block"><h3>Career statistics</h3><div class="record-grid" id="recordGrid"></div></div>
+            <div class="career-record-block"><h3 class="career-subheading">Contract mastery by category</h3><div id="contractMastery"></div></div>
+            <div class="career-record-block"><h3 class="career-subheading">Difficulty mastery</h3><div id="difficultyMastery"></div></div>
+            <div class="career-record-block"><h3 class="career-subheading">Contract statistics</h3><div id="contractStatistics"></div></div>
+            <div class="career-record-block"><h3 class="career-subheading">Previous runs</h3><div class="history-list" id="runHistory"></div></div>
+            <div class="career-record-block"><h3 class="career-subheading">Hero record</h3><div class="hero-records" id="heroRecords"></div></div>
+        </section>
+        <section class="panel career-panel career-tools-panel">
+            <div class="panel-head"><div><h3>Career slots & backups</h3><p>Keep separate careers on this browser, duplicate a career or export a full backup.</p></div></div>
+            <div id="careerSlots" class="career-slots"></div>
+            <div class="career-slot-actions"><button class="btn btn-small" id="duplicateCareerSlot" type="button">Duplicate current career</button><button class="btn btn-small btn-primary" id="newCareerSlot" type="button">New blank career</button><button class="btn btn-small" id="exportAllCareers" type="button">Export all slots</button><button class="btn btn-small" id="importAllCareers" type="button">Import slots backup</button><input type="file" id="importAllCareersFile" accept="application/json,.json" hidden></div>
+        </section>
+        <section class="panel career-panel career-tools-panel">
+            <div class="panel-head"><div><h3>Interface & controls</h3><p>Choose the atmosphere and interaction settings that suit your setup.</p></div></div>
+            <div class="interface-settings-grid">
+                <label>Interface theme<select class="select" id="interfaceTheme"><option value="field">Field office</option><option value="midnight">Midnight operations</option><option value="ember">Ember command</option><option value="ice">Cold signal</option></select></label>
+                <label>Dashboard layout<select class="select" id="dashboardDensity"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+                <label class="settings-check"><input type="checkbox" id="ambienceToggle"> Background ambience</label>
+                <label class="settings-check"><input type="checkbox" id="reduceMotionToggle"> Reduce motion</label>
+                <label>Interface sound volume <input type="range" id="uiVolume" min="0" max="1" step="0.05"></label>
+                <label>Ambience volume <input type="range" id="ambienceVolume" min="0" max="1" step="0.05"></label>
+            </div>
+            <div class="shortcut-list"><b>Keyboard shortcuts</b><span><kbd>Alt</kbd> + <kbd>1–0</kbd> Navigate sections</span><span><kbd>/</kbd> Search current section</span><span><kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> Accept a contract on Dispatch</span><span><kbd>?</kbd> Show shortcuts</span><span><kbd>Esc</kbd> Close dialogs</span></div>
+        </section>
+        <section class="panel career-panel career-match-history-panel"><h3>Match history</h3><div class="history-list" id="fullHistory"></div></section>
+    </div>
+</section>
+</main>
+<footer class="footer"><p>Matches are entered manually. Contract Office does not connect to Overwatch or import match results. Your career is stored in this browser, so export a backup before clearing site data or moving to another device.</p><p>Hero portraits load from an external media host and may not appear while offline.</p></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop hide" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal"><h2 id="modalTitle">Rules</h2><p id="modalText"></p><div class="modal-content" id="modalContent"></div><div class="modal-buttons"><button class="btn" id="cancelModal" type="button">Close</button><button class="btn btn-primary hide" id="confirmModal" type="button">Confirm</button></div></div>
+</div>
+<script src="app.js"></script>
+
+</body>
+</html>
