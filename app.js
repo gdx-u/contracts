@@ -5129,6 +5129,15 @@ load = function () {
     }
     return loaded;
 };
+// Only offer initial run setup when this browser has no career data yet.
+// Check before load()/save() and career-slot bootstrapping create the first save.
+let hasExistingCareerOnEntry = true;
+try {
+    hasExistingCareerOnEntry = !!(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(CAREER_SLOTS_KEY));
+}
+catch (error) {
+    console.warn('Could not check the existing career before startup:', error);
+}
 if (!load()) {
     state = freshState();
     normalizeExtendedState();
@@ -5146,4 +5155,5 @@ if (state.phase === 'hero')
     renderHeroSelect();
 if (state.phase === 'match')
     renderMatch();
-promptNewRun(true);
+if (!hasExistingCareerOnEntry)
+    promptNewRun(true);
